@@ -1,14 +1,23 @@
 import requests, zipfile, os, pickle, json, sqlite3
 from fuzzywuzzy import fuzz
+from dotenv import load_dotenv 
 
 def get_manifest():
-    mani_url = 'http://www.bungie.net/common/destiny2_content/sqlite/en/world_sql_content_237cb7b10acb995ee600376decdc38e1.content'
+    load_dotenv()
+    API_KEY = os.getenv("API_KEY")
+
+    mani_url = 'https://bungie.net/common/destiny_content/sqlite/en/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content'
+
+    # mani_url = 'http://www.bungie.net/common/destiny2_content/sqlite/en/world_sql_content_237cb7b10acb995ee600376decdc38e1.content'
 
     #Download the file, write it to 'MANZIP'
     r = requests.get(mani_url)
-    with open("MANZIP", "wb") as zip:
-        zip.write(r.content)
-    print("Download Complete!")
+    try:
+        with open("MANZIP", "wb") as zip:
+            zip.write(r.content)
+        print("Download Complete!")
+    except:
+        print("", end="")
 
     #Extract the file contents, and rename the extracted file
     # to 'Manifest.content'
@@ -45,7 +54,6 @@ def build_dict(hash_dict):
         #create a dictionary with the hashes as keys and the jsons as values
         item_dict = {}
         for item in item_jsons:
-            print(item)
             item_dict[item['hash']] = item
 
         #add that dictionary to our all_data using the name of the table as a key.
@@ -56,7 +64,7 @@ def build_dict(hash_dict):
 
 
 #check if pickle exists, if not create one.
-if os.path.isfile(r'manifest.content') == False:
+if os.path.isfile('Manifest.content') == False:
     get_manifest()
     all_data = build_dict(hashes)
     with open('manifest.pickle', 'wb') as data:
