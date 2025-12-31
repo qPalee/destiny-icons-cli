@@ -86,11 +86,10 @@ name_dict = {}
 
 for hash in (all_data['DestinyInventoryItemDefinition']):
     try:
-        tmp = (all_data['DestinyInventoryItemDefinition'][hash])
+        tmp = (all_data['DestinyInventoryItemDefinition'][hash]['displayProperties'])
         name_dict[tmp['name']] = hash
     except:
-        #print(str(hash) +" has no key value 'name'")
-        print("", end="")
+        print(str(hash) +" has no key value 'name'")
 
 key_list = list(name_dict.keys())
 
@@ -100,7 +99,7 @@ key_list = list(name_dict.keys())
 tuples_list = max([(fuzz.token_set_ratio(icon_name,j),j) for j in key_list])
 icon_name = tuples_list[1]
 
-url = "https://bungie.net" + all_data['DestinyInventoryItemDefinition'][name_dict[icon_name]]['icon']
+url = "https://bungie.net" + all_data['DestinyInventoryItemDefinition'][name_dict[icon_name]]['displayProperties']['icon']
 resp = requests.get(url)
 resp.raise_for_status()
 
