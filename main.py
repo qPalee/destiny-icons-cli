@@ -1,15 +1,21 @@
 import requests, zipfile, os, pickle, json, sqlite3
 from fuzzywuzzy import fuzz
-from dotenv import load_dotenv 
+from dotenv import load_dotenv
 
 def get_manifest():
+    #mani_url = 'https://bungie.net/common/destiny_content/sqlite/en/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content'
+    base_url = "https://www.bungie.net"
     load_dotenv()
     API_KEY = os.getenv("API_KEY")
 
-    mani_url = 'https://bungie.net/common/destiny_content/sqlite/en/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content'
+    manifest_url = "/Platform/Destiny2/Manifest/"
+    #print(API_KEY)
 
-    # mani_url = 'http://www.bungie.net/common/destiny2_content/sqlite/en/world_sql_content_237cb7b10acb995ee600376decdc38e1.content'
+    r = requests.get(base_url + manifest_url, headers={"X_API_Key": API_KEY})
+    manifest = r.json()
 
+    mani_url = base_url + manifest['Response']['mobileWorldContentPaths']['en']
+    
     #Download the file, write it to 'MANZIP'
     r = requests.get(mani_url)
     try:
@@ -80,18 +86,21 @@ name_dict = {}
 
 for hash in (all_data['DestinyInventoryItemDefinition']):
     try:
-        tmp = (all_data['DestinyInventoryItemDefinition'][hash]['displayProperties'])
+        tmp = (all_data['DestinyInventoryItemDefinition'][hash])
         name_dict[tmp['name']] = hash
     except:
-        print(str(hash) +" has no key value 'name'")
-
+        #print(str(hash) +" has no key value 'name'")
+        print("", end="")
 
 key_list = list(name_dict.keys())
+
+#print(all_data['DestinyInventoryItemDefinition'][2110610375])
+
 
 tuples_list = max([(fuzz.token_set_ratio(icon_name,j),j) for j in key_list])
 icon_name = tuples_list[1]
 
-url = "https://bungie.net" + all_data['DestinyInventoryItemDefinition'][name_dict[icon_name]]['displayProperties']['icon']
+url = "https://bungie.net" + all_data['DestinyInventoryItemDefinition'][name_dict[icon_name]]['icon']
 resp = requests.get(url)
 resp.raise_for_status()
 
